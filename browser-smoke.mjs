@@ -32,7 +32,17 @@ try {
   await page.goto("http://127.0.0.1:4510");
   await shows("Blocked phone request");
   await shows("₹16,900");
-  await click("assistant");
+  await click("compare");
+  for (const lang of ["hi","kn","ta","es","fr","en"]) {
+    await page.selectOption("#language",lang);
+    await page.waitForSelector('section[lang="'+lang+'"]');
+    assert.match(await page.locator("dialog").innerText(),/₹1,100/);
+  }
+  await page.locator("dialog [data-id=tighten]").click();
+  await shows("₹18,000");
+  await page.waitForSelector('[data-id=review]');
+  assert.equal((await page.evaluate(()=>window.pactSummary())).emailOnApproval,false);
+  assert.equal(writes,0);  await click("assistant");
   await shows("Cognizant runtime connected");
   await page.keyboard.press("Escape");
   await click("review");
@@ -61,3 +71,4 @@ try {
   await browser?.close();
   server.kill();
 }
+

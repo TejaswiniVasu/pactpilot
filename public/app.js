@@ -1,3 +1,34 @@
+import { languages } from "./languages.js";
+import { comparePrivacy } from "./core.js";
+let lang = localStorage.getItem("pact-language");
+if (!Object.hasOwn(languages,lang)) lang = "en";
+let words = languages[lang];
+function languagePicker() {
+  return '<select aria-label="Consent language" id="language">' +
+    Object.entries(languages).map(([key,row]) =>
+      '<option value="'+key+'" '+(key===lang?'selected':'')+'>'+row[0]+'</option>').join("")+'</select>';
+}
+function compare() {
+  const options = s.comparison || [];
+  const room = n => s.limit - s.spent - n;
+  popup(words[1], languagePicker() + '<section lang="'+lang+'"><p>'+words[4]+'</p>'+
+    options.map(o => '<article class="choice"><div class="metric"><b>'+
+      words[o.fields.length?2:3]+'</b><strong>'+money(o.amount)+'</strong></div><small>'+
+      o.titles.map(esc).join(' · ')+'</small><div class="metric">'+
+      chip(words[room(o.amount)<0?6:5]+' · '+money(Math.abs(room(o.amount))),room(o.amount)<0?'red':'green')+
+      '</div></article>').join("")+
+    (options.length===2?'<p>'+words[13]+' · <b>'+money(options[1].amount-options[0].amount)+'</b></p>':'')+
+    '<div class="actions">'+(options[1]?.decision==='confirm' && options[0].fields.length ? btn("tighten",words[7],"shield-check"):"")+
+    (s.state==="Review"?btn("compare-review",words[8],null,"primary"):"")+'</div><p>'+words[12]+'</p></section>');
+  $("#language").onchange = e => {
+    lang = e.target.value;
+    words = languages[lang];
+    localStorage.setItem("pact-language",lang);
+    render();
+    compare();
+    $("#language").focus();
+  };
+}
 import { evaluate, scenarios, load, specialist } from "./core.js";
 const $ = (s) => document.querySelector(s),
   modal = $("#modal"),
@@ -244,13 +275,14 @@ function dashboard() {
       : busy
         ? "<button disabled>Contacting agents…</button>"
         : s.state === "Review"
-          ? btn("review", "Review booking", "arrow-right", "primary")
+          ? btn("review", words[8], "arrow-right", "primary")
           : btn("run", "Run agents", "play", "primary");
   return (
     '<div class="head"><div><h1>Goa weekend getaway</h1><p class="row">' +
     icon("calendar-days") +
     ' Jan 9–11, 2027 &nbsp; · &nbsp; 2 travelers &nbsp; · &nbsp; Demo trip</p></div><div class="actions">' +
     (busy || s.pending ? "" : btn("new", "New pact", "plus")) +
+    (!busy && !s.pending && !s.spent && !inactive() && s.comparison?.length && ["Review","Stopped"].includes(s.state) ? btn("compare",words[1],"languages") : "") +
     next +
     '</div></div><div class="grid"><div class="card network"><div class="head"><h2>Agent network</h2>' +
     chip(state) +
@@ -344,6 +376,8 @@ async function run() {
   if (busy || s.pending || s.spent || inactive()) return;
   busy = true;
   s.offers = [];
+  s.comparison = [];
+  const catalogs = [];
   s.state = "Searching";
   log("coordinator", "Reading peer manifests and comparing offers", "Started");
   try {
@@ -355,12 +389,13 @@ async function run() {
       imports.map((l, i) =>
         specialist(l, roles[i + 1], s, (...a) => {
           if (!inactive()) log(...a);
-        }),
+        }, offers => catalogs[i] = offers),
       ),
     );
     if (inactive()) return;
     const failure = results.find((r) => r.status === "rejected");
     if (failure) throw failure.reason;
+    s.comparison = comparePrivacy(s, catalogs);
     s.offers = results.map((r) => r.value);
     if (total() > s.limit)
       throw Error("Combined itinerary exceeds budget. Create a new pact.");
@@ -387,8 +422,8 @@ let reviewed;
 function review() {
   reviewed = JSON.stringify(payload());
   popup(
-    "Approve demo reservation?",
-    s.offers
+    words[9],
+    languagePicker() + s.offers
       .map(
         (o) =>
           '<div class="metric"><b>' +
@@ -401,6 +436,7 @@ function review() {
       '<div class="rule"></div><h2>' +
       money(total()) +
       "</h2><p>" +
+      words[4] + " · " + words[payload().fields.length?2:3] + "<br>" + words[12] + "<br>" +
       (hosted
         ? "Browser sandbox · local storage"
         : "POST " + location.origin + "/reservation") +
@@ -408,11 +444,20 @@ function review() {
       s.id +
       "<br>Fields requested: " +
       (payload().fields.join(", ") || "none") +
-      '. Only demo itinerary details are processed. No personal values or money change hands.</p><label><input type="checkbox" style="display:inline;width:auto" id="lost"> Simulate lost confirmation</label><div class="head">' +
-      btn("reject", "Reject") +
-      btn("approve", "Approve reservation", null, "primary") +
+      '.</p><label><input type="checkbox" style="display:inline;width:auto" id="lost"> Simulate lost confirmation</label><div class="head">' +
+      btn("reject", words[10]) +
+      btn("approve", words[11], null, "primary") +
       "</div>",
   );
+  $("#language").onchange = e => {
+    const lost = $("#lost").checked;
+    lang = e.target.value;
+    words = languages[lang];
+    localStorage.setItem("pact-language",lang);
+    render();
+    review();
+    $("#lost").checked = lost;
+  };
 }
 function localReservation(data, check) {
   const key = "reservation-" + data.id;
@@ -603,7 +648,17 @@ document.addEventListener("click", async (e) => {
     );
     return;
   }
-  if (id === "review") return review();
+  if (id === "compare") return compare();
+  if (id === "tighten") {
+    modal.close();
+    if (busy || inactive() || s.pending || s.spent || s.state !== "Review" ||
+        s.comparison?.[1]?.decision !== "confirm") return;
+    s.email = false;
+    reviewed = null;
+    log("coordinator", "Email permission removed before a fresh search", "Updated");
+    return run();
+  }
+  if (id === "review" || id === "compare-review") return review();
   if (id === "approve") return transaction(false);
   if (id === "check") return transaction(true);
   if (id === "reject") {
@@ -734,3 +789,5 @@ if (
   model.hidden = false;
   preparing = prepareAssistant();
 }
+
+

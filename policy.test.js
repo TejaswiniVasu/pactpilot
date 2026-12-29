@@ -21,3 +21,12 @@ test("Only allow email after confirmation when permitted", () => {
     "invalid",
   );
 });
+import {comparePrivacy} from "./public/core.js";
+test("Privacy comparison respects cumulative limits, revocation and email denial",()=>{
+  const p={origins:["a","b"],limit:17000,spent:0,expires:100,email:true};
+  const catalogs=[[{title:"phone",fields:["phone"],amount:1},{title:"ask",fields:["email"],amount:8000},{title:"private",fields:[],amount:9100}],[{title:"trip",fields:[],amount:8900}]];
+  const check=changes=>comparePrivacy({...p,...changes},catalogs,10);
+  assert.deepEqual(check({}).map(o=>[o.amount,o.decision]),[[16900,"confirm"],[18000,"budget"]]);
+  assert.deepEqual(check({email:false}).map(o=>o.amount),[18000]);
+  for (const change of [{revoked:true},{pending:true},{expires:10}]) assert.deepEqual(check(change),[]);
+});

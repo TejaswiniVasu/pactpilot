@@ -61,3 +61,11 @@ Deploy four Node processes behind HTTPS. Set SITE on each to coordinator, stay, 
 Original application code is under the MIT license. Cognizant AI Lab agentic-web supplies public/runtime and assistant.css under Apache 2.0. See REFERENCE-LICENSE and the runtime's own README and license. Lucide and Manrope are bundled locally with separate notices in LUCIDE-LICENSE and FONT-LICENSE.
 
 
+
+## Compare privacy before booking
+
+Open **Compare privacy** on a fresh itinerary. Switch the consent language to English, Hindi, Kannada, Tamil, Spanish or French. The comparison, key consent statements and decision buttons are localized. Technical details, agent logs, the builder and the rest of the workspace remain in English.
+
+The same three peer catalogs produce two plans. Casa Mar asks for email approval (₹16,900 total). Miramar Inn needs no contact details (₹18,000 total). Palm Cove is excluded from both because it requests a phone number. Choose **Block email & search again** to remove permission and fetch fresh offers. Approval remains separate. Try a ₹17,000 budget to see the second plan exceed the cap by ₹1,000. An existing denial cannot be relaxed from the comparison.
+
+Developers can import comparePrivacy(pact, catalogs, now) from public/core.js. Supply validated independent catalogs in the same order as the approved origins. The function compares fixed-price baskets locally, without a model, new requests or writes. A confirm result still requires review. This demo assumes additive prices and independent offers, with no bundle discounts.

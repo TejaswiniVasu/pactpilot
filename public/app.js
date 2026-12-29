@@ -90,7 +90,9 @@ function popup(title, html) {
   modal.showModal();
 }
 async function assistant() {
-  model.showModal();
+  model.hidden = false;
+  $("#app").hidden = true;
+  scrollTo(0, 0);
   if (live) return;
   try {
     const { boot } = await import("./runtime/index.js");
@@ -701,6 +703,16 @@ document.addEventListener(
   },
   true,
 );
+$("#back").onclick = () => {
+  model.hidden = true;
+  $("#app").hidden = false;
+  if (location.search.includes("assistant"))
+    window.history.replaceState(null, "", location.pathname);
+  model.dispatchEvent(new Event("close"));
+};
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !model.hidden) $("#back").click();
+});
 model.addEventListener("close", () =>
   sessionStorage.removeItem("reopen-assistant"),
 );

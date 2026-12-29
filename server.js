@@ -245,3 +245,4 @@ for (const [i, name] of names.entries()) {
     () => console.log(name, origins[i]),
   );
 }
+

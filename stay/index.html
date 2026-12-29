@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="modulepreload" href="../runtime/index.js" />
     <title>PactPilot · Workspace</title>
     <link rel="stylesheet" href="../assistant.css" />
     <link rel="stylesheet" href="../style.css" />
@@ -13,8 +14,8 @@
   <body>
     <div id="app"></div>
     <dialog id="modal"></dialog>
-    <dialog id="model">
-      <button onclick="this.parentElement.close()">Close assistant</button>
+    <section id="model" class="card" style="margin: 24px auto" hidden>
+      <button id="back">Close assistant</button>
       <h2>Network assistant</h2>
       <p id="status">Connecting…</p>
       <p>
@@ -30,7 +31,7 @@
         </div>
         <div data-ns-slot="settings"></div>
       </div>
-    </dialog>
+    </section>
     <script type="module" src="../app.js"></script>
   </body>
 </html>

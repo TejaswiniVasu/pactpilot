@@ -99,6 +99,15 @@ async function assistant() {
       sandboxWorkerUrl: new URL("./runtime/sandbox-worker.js", import.meta.url)
         .href,
     });
+    for (const [selector, mark] of Object.entries({
+      "#ns-key": "key",
+      "#ns-apply": "key-save",
+      "#ns-input": "input",
+      "#ns-send": "send",
+    })) {
+      const element = model.querySelector(selector);
+      if (element) element.dataset.agentCheck = mark;
+    }
     live = true;
     $("#status").textContent =
       "Cognizant runtime connected · Configure a provider in AI model settings.";
@@ -510,11 +519,11 @@ document.addEventListener("click", async (e) => {
   if (id === "explain") {
     popup(
       "Why was this offer blocked?",
-      '<p>Run SmolLM2 135M in this browser. The first run downloads about 140 MB from Hugging Face plus the inference runtime. The model receives a synthetic phone policy example, never personal details.</p><div id="answer" aria-live="polite"></div><button class="primary" id="generate">Run local model</button><small>AI explanation only. The policy engine makes the decision.</small>',
+      '<p>Run SmolLM2 135M in this browser. The first run downloads about 140 MB from Hugging Face plus the inference runtime. The model extracts a contact field from Palm Cove’s demo requirement. The result is checked before display.</p><div id="answer" aria-live="polite"></div><button class="primary" id="generate">Run local model</button><small>AI extraction only. The policy engine makes the decision.</small>',
     );
     const box = $("#answer"),
       button = $("#generate");
-    button.onclick = () => {
+    button.onclick = async () => {
       button.disabled = true;
       box.textContent = "Preparing local model…";
       const worker = new Worker(new URL("./explain.js", import.meta.url), {
@@ -531,9 +540,43 @@ document.addEventListener("click", async (e) => {
         finish(
           "The model could not start. Check browser support and connectivity.",
         );
+      let offer;
+      try {
+        offer = (await load(bases[0] + "/offers.json")).find(
+          (o) => o.title === "Palm Cove",
+        );
+        if (
+          offer.fields.length !== 1 ||
+          !["phone", "email"].includes(offer.fields[0])
+        )
+          throw Error();
+      } catch {
+        return finish("The offer could not be verified.");
+      }
+      worker.postMessage({
+        requirement:
+          offer.title +
+          " requires " +
+          (offer.fields[0] === "phone"
+            ? "a phone number"
+            : "an email address") +
+          " for reservations.",
+      });
       worker.onmessage = ({ data }) => {
         if (data.status) box.textContent = data.status;
-        else finish(data.text || "Model unavailable: " + data.error);
+        else if (data.error) finish("Model unavailable: " + data.error);
+        else if (
+          offer.fields[0] === "phone" &&
+          /^phone\b/i.test(data.text) &&
+          !/email/i.test(data.text)
+        )
+          finish(
+            "Model extracted “phone”. Verified against the offer. Your pact forbids phone sharing, so StayAgent skipped Palm Cove.",
+          );
+        else
+          finish(
+            "Unverified extraction. The policy log confirms that phone sharing was blocked.",
+          );
       };
     };
     return;
@@ -661,7 +704,10 @@ document.addEventListener(
 model.addEventListener("close", () =>
   sessionStorage.removeItem("reopen-assistant"),
 );
-if (sessionStorage.getItem("reopen-assistant")) {
+if (
+  new URLSearchParams(location.search).has("assistant") ||
+  sessionStorage.getItem("reopen-assistant")
+) {
   sessionStorage.removeItem("reopen-assistant");
   assistant();
 }

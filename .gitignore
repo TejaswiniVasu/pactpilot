@@ -1,0 +1,4 @@
+reservations.ndjson
+.env
+node_modules/
+

@@ -1,0 +1,48 @@
+{
+  "metadata": {
+    "description": "Plan a Goa weekend using three independent agents. Read the pact before proposing options.",
+    "sample_queries": [
+      "Compare the three Goa services under my current pact."
+    ]
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 12,
+  "link_labels": {
+    "https://tejaswinivasu.github.io/pactpilot/stay/stay": "stay",
+    "https://tejaswinivasu.github.io/pactpilot/transit/transit": "transit",
+    "https://tejaswinivasu.github.io/pactpilot/explore/explore": "explore"
+  },
+  "tools": [
+    {
+      "name": "coordinator_assistant",
+      "function": {
+        "description": "Plan a Goa weekend using three independent agents. Read the pact before proposing options.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Travel question"
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "Plan a Goa weekend using three independent agents. Read the pact before proposing options. Call website_read_pact first. Ask each linked specialist once with only Goa, dates and party size, never personal information. Compare totals in INR. Exclude phone and prohibited fields. If a peer fails report that. Direct users to the workspace to approve simulated reservations. Never claim a booking.",
+      "tools": [
+        "website_read_pact",
+        "https://tejaswinivasu.github.io/pactpilot/stay/stay",
+        "https://tejaswinivasu.github.io/pactpilot/transit/transit",
+        "https://tejaswinivasu.github.io/pactpilot/explore/explore"
+      ]
+    },
+    {
+      "name": "website_read_pact",
+      "toolbox": "website_read_pact"
+    }
+  ]
+}

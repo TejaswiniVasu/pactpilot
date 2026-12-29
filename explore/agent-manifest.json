@@ -1,0 +1,49 @@
+{
+  "brand": "PactPilot · explore",
+  "networks": [
+    {
+      "name": "explore",
+      "front_man": "explore_assistant",
+      "hocon": "./explore.network.json",
+      "description": "Compare Goa explore offers for two guests, January 9–11, 2027.",
+      "sample_queries": [
+        "What are your offers?"
+      ],
+      "tags": [
+        "agentified-website"
+      ]
+    }
+  ],
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "explore",
+        "front_man": "explore_assistant",
+        "aliases": [
+          "explore",
+          "explore_assistant"
+        ],
+        "url": "explore"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "theme": {
+    "primary": "#6244dc"
+  },
+  "pactpilot_bases": []
+}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PactPilot · Workspace</title>
+    <link rel="stylesheet" href="./assistant.css" />
+    <link rel="stylesheet" href="./style.css" />
+    <script src="./lucide.min.js"></script>
+    <link rel="stylesheet" href="./print.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <div id="app"></div>
+    <dialog id="modal"></dialog>
+    <dialog id="model">
+      <button onclick="this.parentElement.close()">Close assistant</button>
+      <h2>Network assistant</h2>
+      <p id="status">Connecting…</p>
+      <p>
+        Optional live inference. Your messages and tool results go to your
+        selected provider. Use demo data only. Reservations stay in the
+        workspace.
+      </p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

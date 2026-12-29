@@ -1,0 +1,35 @@
+{
+  "metadata": {
+    "description": "Compare Goa explore offers for two guests, January 9–11, 2027.",
+    "sample_queries": [
+      "What are your offers?"
+    ]
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 12,
+  "link_labels": {},
+  "tools": [
+    {
+      "name": "explore_assistant",
+      "function": {
+        "description": "Compare Goa explore offers for two guests, January 9–11, 2027.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "Travel question"
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "Compare Goa explore offers for two guests, January 9–11, 2027. Use only this demonstration inventory in INR. Report mandatory fields and alternatives. [{\"title\":\"Kayaking & heritage walk\",\"amount\":2500,\"fields\":[]},{\"title\":\"Old Goa cycling tour\",\"amount\":2800,\"fields\":[]}]",
+      "tools": []
+    }
+  ]
+}

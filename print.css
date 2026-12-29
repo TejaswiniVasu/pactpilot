@@ -1,0 +1,17 @@
+@media print {
+  aside,
+  header,
+  button,
+  .actions {
+    display: none !important;
+  }
+  main {
+    margin: 0;
+  }
+  .card {
+    break-inside: avoid;
+  }
+  body {
+    background: white;
+  }
+}

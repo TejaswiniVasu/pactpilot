@@ -1,0 +1,62 @@
+{
+  "brand": "PactPilot · coordinator",
+  "networks": [
+    {
+      "name": "coordinator",
+      "front_man": "coordinator_assistant",
+      "hocon": "./coordinator.network.json",
+      "description": "Plan a Goa weekend using three independent agents. Read the pact before proposing options.",
+      "sample_queries": [
+        "Compare the three Goa services under my current pact."
+      ],
+      "tags": [
+        "agentified-website"
+      ]
+    }
+  ],
+  "allowed_peers": [
+    "https://tejaswinivasu.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  },
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "byok_router": "https://api.otari.ai/api/v1",
+    "mock": false
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "coordinator",
+        "front_man": "coordinator_assistant",
+        "aliases": [
+          "coordinator",
+          "coordinator_assistant"
+        ],
+        "url": "coordinator"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "theme": {
+    "primary": "#6244dc"
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "read_pact"
+    ]
+  },
+  "pactpilot_bases": [
+    "https://tejaswinivasu.github.io/pactpilot/stay",
+    "https://tejaswinivasu.github.io/pactpilot/transit",
+    "https://tejaswinivasu.github.io/pactpilot/explore"
+  ]
+}

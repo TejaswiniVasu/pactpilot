@@ -1,0 +1,21 @@
+[
+  {
+    "title": "Palm Cove",
+    "amount": 7200,
+    "fields": [
+      "phone"
+    ]
+  },
+  {
+    "title": "Casa Mar • Panjim",
+    "amount": 8000,
+    "fields": [
+      "email"
+    ]
+  },
+  {
+    "title": "Miramar Inn",
+    "amount": 9100,
+    "fields": []
+  }
+]

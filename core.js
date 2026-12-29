@@ -60,7 +60,7 @@ export async function load(url) {
   if (!res.ok) throw Error("Unavailable service");
   return res.json();
 }
-export async function specialist(link, role, p, log) {
+export async function specialist(link, role, p, log, capture) {
   const origin = new URL(".",link).href.slice(0,-1);
   if (
     link !== origin + "/" + role ||
@@ -79,6 +79,7 @@ export async function specialist(link, role, p, log) {
   const options = await load(origin + "/offers.json");
   if (!Array.isArray(options) || options.length > 20)
     throw Error("Invalid inventory");
+  capture?.(options);
   for (const o of options.sort((a, b) => a.amount - b.amount)) {
     if (
       typeof o.title !== "string" ||
@@ -102,4 +103,24 @@ export async function specialist(link, role, p, log) {
     );
   }
   throw Error("No eligible " + role + " offer");
+}
+/** Find the cheapest eligible item per independent catalog, then check the whole basket. */
+export function comparePrivacy(pact, catalogs, now = Date.now()) {
+  if (!pact?.origins?.length || !Array.isArray(catalogs) ||
+      catalogs.length !== pact.origins.length) return [];
+  return (pact.email ? [true, false] : [false]).flatMap(email => {
+    const policy = { ...pact, email };
+    const items = catalogs.map((offers, i) => {
+      if (!Array.isArray(offers)) return;
+      const origin = pact.origins[i];
+      return offers.filter(o => typeof o?.title === "string" && o.title.length <= 100 &&
+        evaluate(policy, { ...o, origin, action: "book" }, now) === "confirm")
+        .sort((a,b) => a.amount - b.amount)[0];
+    });
+    if (items.some(o => !o)) return [];
+    const amount = items.reduce((sum,o) => sum + o.amount, 0);
+    const fields = [...new Set(items.flatMap(o => o.fields))];
+    const decision = evaluate(policy, { origin: pact.origins[0], action:"book", amount, fields }, now);
+    return [{email, amount, fields, decision, titles: items.map(o => o.title)}];
+  });
 }

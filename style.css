@@ -634,3 +634,7 @@ pre {
     width: min(980px, calc(100vw - 260px));
   }
 }
+.choice { border:1px solid var(--line); border-radius:16px; padding:0 16px; margin:12px 0 }
+.choice strong { font-size:18px; white-space:nowrap }
+dialog button,.actions button {white-space:normal;height:auto;overflow-wrap:anywhere}
+dialog .head {flex-wrap:wrap}

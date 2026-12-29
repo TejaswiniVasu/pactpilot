@@ -2,6 +2,14 @@
 
 A browser-based travel sandbox for exploring consent across agentic websites.
 
+[Launch the workspace](https://tejaswinivasu.github.io/pactpilot/) · [Open the network assistant](https://tejaswinivasu.github.io/pactpilot/?assistant=1) · [Deployment and verification](hosting.md)
+
+**Public demo.** The GitHub Pages build serves three peers on distinct paths on a shared origin. It records simulated reservations in local storage. The local Node version uses four separate origins and a file-backed mock service. Both offer the same review and recovery flow.
+
+**Live local model.** Select Explain locally in the phone protection notice. Run local model loads SmolLM2-135M-Instruct in a Web Worker, ranks phone and email against the demo offer text and checks the result against the catalog. The initial model download is about 140 MB plus the runtime. This feature works without a provider account. The separate network chat uses your selected provider.
+
+**Public validation.** Both the [workspace](Stage-1-workspace.txt) and the [direct assistant entry](https://tejaswinivasu.github.io/pactpilot/?assistant=1) passed the official Stage 1 scripted check. See [the report](Stage-1-public.txt). The hosted chat test used scripted responses. The local language model extraction ran with real weights.
+
 ## Run
 
 Use Node.js 22 or newer. No npm install is needed to run the app. On Windows double-click **Start PactPilot.cmd**, or run `npm start` in this folder. Leave the terminal open. Visit http://127.0.0.1:4310/ in Chrome. Use that exact host, since browser origins include the hostname. Stop all four sites with Ctrl+C.
@@ -51,3 +59,5 @@ Deploy four Node processes behind HTTPS. Set SITE on each to coordinator, stay, 
 ## Credits
 
 Original application code is under the MIT license. Cognizant AI Lab agentic-web supplies public/runtime and assistant.css under Apache 2.0. See REFERENCE-LICENSE and the runtime's own README and license. Lucide and Manrope are bundled locally with separate notices in LUCIDE-LICENSE and FONT-LICENSE.
+
+

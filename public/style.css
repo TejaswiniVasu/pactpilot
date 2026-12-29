@@ -628,3 +628,9 @@ pre {
   line-height: 1.65;
 }
 
+@media (min-width: 901px) {
+  #model.embedded {
+    margin-left: max(234px, calc(50vw - 380px)) !important;
+    width: min(980px, calc(100vw - 260px));
+  }
+}

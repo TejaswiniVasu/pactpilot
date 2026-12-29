@@ -33,7 +33,7 @@ let page = "Workspace",
   history = JSON.parse(localStorage.getItem("pact-v1") || "[]"),
   s = history[0],
   busy = false,
-  live = false;
+  embedded = false;
 const base = new URL("./", location.href).href,
   hosted = !!manifest.pactpilot_bases,
   bases = manifest.pactpilot_bases || manifest.allowed_peers;
@@ -89,11 +89,16 @@ function popup(title, html) {
     html;
   modal.showModal();
 }
-async function assistant() {
+let preparing;
+function assistant() {
+  embedded = false;
+  model.classList.remove("embedded");
   model.hidden = false;
   $("#app").hidden = true;
   scrollTo(0, 0);
-  if (live) return;
+  return (preparing ??= prepareAssistant());
+}
+async function prepareAssistant() {
   try {
     const { boot } = await import("./runtime/index.js");
     await boot("#agent-app", {
@@ -110,11 +115,12 @@ async function assistant() {
       const element = model.querySelector(selector);
       if (element) element.dataset.agentCheck = mark;
     }
-    live = true;
+
     $("#status").textContent =
       "Cognizant runtime connected · Configure a provider in AI model settings.";
   } catch (e) {
     $("#status").textContent = e.message;
+    preparing = null;
     console.error(e);
   }
 }
@@ -711,7 +717,7 @@ $("#back").onclick = () => {
   model.dispatchEvent(new Event("close"));
 };
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !model.hidden) $("#back").click();
+  if (e.key === "Escape" && !model.hidden && !embedded) $("#back").click();
 });
 model.addEventListener("close", () =>
   sessionStorage.removeItem("reopen-assistant"),
@@ -722,4 +728,9 @@ if (
 ) {
   sessionStorage.removeItem("reopen-assistant");
   assistant();
+} else if (hosted && role === "coordinator") {
+  embedded = true;
+  model.classList.add("embedded");
+  model.hidden = false;
+  preparing = prepareAssistant();
 }

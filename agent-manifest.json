@@ -22,8 +22,8 @@
     "deny_origins": []
   },
   "llm_router": {
-    "base_url": "https://api.otari.ai/api/v1",
-    "byok_router": "https://api.otari.ai/api/v1",
+    "base_url": "https://openrouter.ai/api/v1",
+    "byok_router": "https://openrouter.ai/api/v1",
     "mock": false
   },
   "linking": {

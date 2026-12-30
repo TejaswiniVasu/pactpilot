@@ -6,7 +6,7 @@
     ]
   },
   "llm_config": {
-    "model_name": "alibaba/qwen3.8-flash"
+    "model_name": "openrouter/free"
   },
   "max_steps": 12,
   "link_labels": {},

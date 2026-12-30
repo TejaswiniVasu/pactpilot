@@ -74,8 +74,8 @@ for (const [i, name] of names.entries()) {
     allowed_peers: peers,
     peer_policy: { mode: "closed", deny_origins: [] },
     llm_router: {
-      base_url: "https://api.otari.ai/api/v1",
-      byok_router: "https://api.otari.ai/api/v1",
+      base_url: "https://openrouter.ai/api/v1",
+      byok_router: "https://openrouter.ai/api/v1",
       mock: false,
     },
     linking: {
@@ -99,7 +99,7 @@ for (const [i, name] of names.entries()) {
   };
   const network = {
     metadata,
-    llm_config: { model_name: "alibaba/qwen3.8-flash" },
+    llm_config: { model_name: "openrouter/free" },
     max_steps: 12,
     link_labels: Object.fromEntries(links.map((l, k) => [l, names[k + 1]])),
     tools: [
@@ -245,4 +245,3 @@ for (const [i, name] of names.entries()) {
     () => console.log(name, origins[i]),
   );
 }
-
